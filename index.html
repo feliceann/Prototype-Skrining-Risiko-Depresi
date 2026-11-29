@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Skrining Awal Risiko Depresi Mahasiswa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  {# Makro untuk skala 1-5 (Likert) #}
+  {% macro likert(name, default) %}
+    <div class="pill-group likert">
+      {% for n in range(1, 6) %}
+        <label class="pill"><input type="radio" name="{{ name }}" value="{{ n }}" /><span>{{ n }}</span></label>
+      {% endfor %}
+    </div>
+  {% endmacro %}
+
+  <!-- HALAMAN AWAL (tanpa login) -->
+  <section id="view-landing" class="landing">
+    <div class="landing-card">
+      <h1 class="landing-title">Skrining Awal Risiko Depresi Mahasiswa</h1>
+      <p class="landing-sub">Model Klasifikasi Logistic Regression</p>
+
+      <div class="announcements" role="region" aria-label="Pengumuman">
+        <div class="announce announce-info">
+          <strong>Cara memulai</strong>
+          <p>Silakan tekan tombol <em>Mulai</em> di bawah untuk memulai skrining.</p>
+        </div>
+        <div class="announce announce-warn">
+          <strong>Rentang usia</strong>
+          <p>Skrining ini ditujukan untuk mahasiswa berusia 18–59 tahun, sesuai rentang usia data yang dipakai untuk melatih model.</p>
+        </div>
+        <div class="announce announce-warn">
+          <strong>Bukan diagnosis medis</strong>
+          <p>Skrining ini hanya bersifat analisis statistik awal. Hasilnya bukan diagnosis resmi dan tidak dapat dijadikan dasar medis yang valid.</p>
+        </div>
+        <div class="announce announce-care">
+          <strong>Butuh bantuan?</strong>
+          <p>Jika Anda merasa tertekan atau kewalahan, hubungi psikolog profesional atau layanan konseling kampus Anda.</p>
+        </div>
+      </div>
+
+      <button type="button" id="start-btn" class="btn-primary btn-start">Mulai</button>
+    </div>
+  </section>
+
+  <header class="topbar" id="topbar" hidden>
+    <div class="container topbar-inner">
+      <div class="topbar-left">
+        <button type="button" id="menu-btn" class="menu-btn" aria-label="Buka menu" aria-controls="drawer" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+        <div>
+          <h1>Skrining Awal Risiko Depresi Mahasiswa</h1>
+          <p class="subtitle">Model Klasifikasi Logistic Regression • Anonim &amp; Rahasia</p>
+        </div>
+      </div>
+      <span class="disclaimer-pill">Bukan Alat Diagnosis Klinis</span>
+    </div>
+  </header>
+
+  <main id="view-screening" class="container main-grid" hidden>
+    <!-- KOLOM KIRI: FORM INPUT -->
+    <section class="card">
+      <form id="screening-form" novalidate>
+        <div class="form-section">
+          <h2 class="section-title">1. Profil &amp; Kondisi Akademik</h2>
+
+          <div class="row-two">
+            <div class="field">
+              <label for="age">Usia (Tahun)</label>
+              <input type="number" id="age" name="Age" min="18" max="59" placeholder="Contoh: 21" required />
+            </div>
+
+            <div class="field">
+              <label>Jenis Kelamin</label>
+              <div class="pill-group">
+                <label class="pill"><input type="radio" name="Gender" value="Male" /><span>Laki-laki</span></label>
+                <label class="pill"><input type="radio" name="Gender" value="Female" /><span>Perempuan</span></label>
+              </div>
+            </div>
+          </div>
+
+          <div class="row-two">
+            <div class="field">
+              <label for="cgpa">CGPA (skala 0 - 10)</label>
+              <input type="number" id="cgpa" name="CGPA" min="0" max="10" step="0.01" placeholder="Contoh: 7,5" required />
+            </div>
+
+            <div class="field">
+              <label for="degree">Jenjang / Program Studi</label>
+              <select id="degree" name="Degree" required>
+                <option value="" selected disabled>Pilih salah satu</option>
+                {% for d in degrees %}
+                  <option value="{{ d }}">{{ 'Lainnya (Others)' if d == 'Others' else d }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="label-row">
+              <label>Tekanan Akademik</label>
+              <span class="scale-hint">1 = Sangat Rendah, 5 = Sangat Tinggi</span>
+            </div>
+            {{ likert('Academic_Pressure', 4) }}
+          </div>
+
+          <div class="field">
+            <div class="label-row">
+              <label>Kepuasan Belajar</label>
+              <span class="scale-hint">1 = Sangat Tidak Puas, 5 = Sangat Puas</span>
+            </div>
+            {{ likert('Study_Satisfaction', 2) }}
+          </div>
+        </div>
+
+        <hr class="divider" />
+
+        <div class="form-section">
+          <h2 class="section-title">2. Gaya Hidup, Finansial &amp; Riwayat</h2>
+
+          <div class="row-two">
+            <div class="field">
+              <label for="sleep_duration">Durasi Tidur Harian</label>
+              <select id="sleep_duration" name="Sleep_Duration" required>
+                <option value="" selected disabled>Pilih salah satu</option>
+                <option value="Less than 5 hours">Kurang dari 5 jam</option>
+                <option value="5-6 hours">5 - 6 jam</option>
+                <option value="7-8 hours">7 - 8 jam</option>
+                <option value="More than 8 hours">Lebih dari 8 jam</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="dietary_habits">Pola Makan</label>
+              <select id="dietary_habits" name="Dietary_Habits" required>
+                <option value="" selected disabled>Pilih salah satu</option>
+                <option value="Unhealthy">Tidak Sehat</option>
+                <option value="Moderate">Sedang</option>
+                <option value="Healthy">Sehat</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row-two">
+            <div class="field">
+              <label for="study_hours">Jam Belajar / Hari</label>
+              <input type="number" id="study_hours" name="Study_Hours" min="0" max="12" step="0.5" placeholder="Contoh: 6" required />
+            </div>
+
+            <div class="field">
+              <label>Riwayat Keluarga (Gangguan Mental)</label>
+              <div class="pill-group">
+                <label class="pill"><input type="radio" name="Family_History" value="Yes" /><span>Ya</span></label>
+                <label class="pill"><input type="radio" name="Family_History" value="No" /><span>Tidak</span></label>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="label-row">
+              <label>Tekanan Finansial</label>
+              <span class="scale-hint">1 = Sangat Rendah, 5 = Sangat Tinggi</span>
+            </div>
+            {{ likert('Financial_Stress', 3) }}
+          </div>
+        </div>
+
+        <p id="form-error" class="risk-desc" style="color: var(--high);" hidden></p>
+        <button type="submit" class="btn-primary">Analisis Risiko Sekarang</button>
+      </form>
+    </section>
+
+    <!-- KOLOM KANAN: HASIL & VISUALISASI MODEL -->
+    <section class="result-stack">
+      <div class="card result-card">
+        <h2 class="section-title center">Hasil Analisis Probabilitas</h2>
+
+        <!-- Semi-Circular Gauge Meter -->
+        <div class="gauge-wrapper">
+          <svg viewBox="0 0 220 125" class="gauge-svg">
+            <path d="M 20 110 A 90 90 0 0 1 200 110" fill="none" stroke="#e2e8f0" stroke-width="18" stroke-linecap="round" />
+            <path id="gauge-arc" d="M 20 110 A 90 90 0 0 1 200 110" fill="none" stroke="#dc2626" stroke-width="18" stroke-linecap="round" stroke-dasharray="282.74" stroke-dashoffset="282.74" />
+          </svg>
+          <div class="gauge-center">
+            <span id="gauge-percent" class="gauge-number">0%</span>
+            <span id="risk-badge" class="risk-badge idle">BELUM DIANALISIS</span>
+          </div>
+        </div>
+
+        <p id="risk-desc" class="risk-desc">Isi data di sebelah kiri, lalu tekan tombol <em>Analisis Risiko Sekarang</em> untuk melihat hasil.</p>
+
+        <div class="factors-box" id="factors-box" hidden>
+          <h3>Faktor Kontributor Utama:</h3>
+          <ul id="factors-list"></ul>
+        </div>
+
+        <button type="button" id="download-btn" class="btn-secondary" hidden>
+          <span aria-hidden="true">&#8681;</span> Unduh Hasil (PDF)
+        </button>
+
+        <div class="counseling-box">
+          <strong>Layanan Dukungan Psikologis</strong>
+          <p>Hasil ini merupakan estimasi statistik awal. Jika Anda merasa tertekan atau kewalahan, segera hubungi psikolog profesional atau layanan konseling kampus Anda.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- HALAMAN VISUALISASI DATA -->
+  <section id="view-charts" class="container charts-view" hidden>
+    <div class="card">
+      <h2 class="section-title">Visualisasi Data &amp; Model</h2>
+      <p class="chart-note">Grafik di bawah dihitung dari model Logistic Regression yang dipakai web ini dan dari dataset.</p>
+    </div>
+
+    <div id="charts-loading" class="card chart-note">Memuat grafik...</div>
+    <div id="charts-error" class="card chart-note" style="color: var(--high);" hidden></div>
+
+    <div id="charts-content" hidden>
+      <!-- A. Distribusi dataset (hanya tampil jika ada CSV di folder data/) -->
+      <div id="dataset-block"></div>
+
+      <!-- B. Pengaruh faktor menurut model -->
+      <div class="card chart-card">
+        <h3 class="chart-title">Pengaruh Atribut Numerik terhadap Risiko</h3>
+        <p class="chart-note">Koefisien Logistic Regression (data sudah di-scaling, jadi bisa dibandingkan). Batang merah menaikkan risiko, hijau menurunkan.</p>
+        <div id="numeric-chart"></div>
+      </div>
+
+      <div class="card chart-card">
+        <h3 class="chart-title">Pengaruh Atribut Kategori terhadap Risiko</h3>
+        <p class="chart-note">Koefisien tiap pilihan kategori. Semakin ke kanan (merah), semakin menaikkan estimasi risiko.</p>
+        <div id="categorical-chart"></div>
+      </div>
+
+      <!-- C. Kurva sigmoid -->
+      <div class="card chart-card">
+        <h3 class="chart-title">Kurva Sigmoid &amp; Posisi Input Anda</h3>
+        <p class="chart-note">Model mengubah skor (logit) menjadi probabilitas lewat fungsi sigmoid. Titik menunjukkan hasil dari isian form terakhir.</p>
+        <div id="sigmoid-chart"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MENU GARIS TIGA (drawer) -->
+  <div id="drawer-overlay" class="drawer-overlay" hidden></div>
+  <aside id="drawer" class="drawer" aria-hidden="true">
+    <div class="drawer-head">
+      <strong>Menu</strong>
+      <button type="button" id="drawer-close" class="drawer-close" aria-label="Tutup menu">&times;</button>
+    </div>
+    <nav class="drawer-nav">
+      <button type="button" class="drawer-link" data-view="landing">Beranda</button>
+      <button type="button" class="drawer-link active" data-view="screening">Skrining Risiko</button>
+      <button type="button" class="drawer-link" data-view="charts">Visualisasi Data</button>
+    </nav>
+  </aside>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
